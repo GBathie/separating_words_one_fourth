@@ -44,18 +44,18 @@
 \begin{abstract}
   For any two distinct binary words of length $n$ we construct a
   deterministic finite automaton with $O(n^{1/4}\log^8 n)$ states that
-  accepts exactly one of them. This improves Chase's bound
-  $O(n^{1/3}\log^7 n)$. Chase records the occurrences of a short binary
+  accepts exactly one of them. This improves the polynomial exponent
+  from $1/3$ to $1/4$. Chase records the occurrences of a short binary
   word and separates the inputs by a power moment of the occurrence
   times. We apply this idea twice. The occurrences form a stream of
   reports, and we look for a second pattern in that stream. The two
   levels of spacing reduce the size of the clock that the moment argument
-  needs. The new difficulty is to recognize the second pattern, which
-  spans about $n^{1/4}$ reports, with polylogarithmically many states.
-  We replace it by a subsequence of $O(\log^3 n)$ reports that short
-  counter programs pick out, and we count the timed, possibly overlapping
-  matches of this subsequence with a permutation automaton. The proof is
-  formalized in Lean~4.
+  needs. The second pattern can span up to $2\lceil n^{1/4}\rceil$
+  reports. We use short counter programs to select a trace of
+  $O(\log^3 n)$ reports whose timed matches still have different counts
+  on the two inputs. Even when matches overlap, following one token
+  through permutations of the scanner cells gives a tally that
+  separates the inputs. The proof is formalized in Lean~4.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -68,9 +68,13 @@ prime~\cite{goralcik}, so equal lengths are the essential case.
 
 Goral\v{c}\'ik and Koubek~\cite{goralcik} proved the bound $o(n)$.
 Robson~\cite{robson} improved it to $O(n^{2/5}(\log n)^{3/5})$, and
-Chase~\cite{chase} to $O(n^{1/3}\log^7 n)$. Xu~\cite{xu} gave an
-elementary proof of Chase's bound. The best known lower bound is
-$\Omega(\log n)$~\cite[Theorem~4.1]{demaine}. We prove the following.
+Chase~\cite{chase} to $O(n^{1/3}\log^7 n)$. Xu's elementary
+proof~\cite{xu} gives $O(n^{1/3}(\log n)^{7/3})$, and a preprint of
+Kazana~\cite{kazana} gives $O(n^{1/3}\log^2 n)$. On the lower-bound
+side, Demaine et al.~\cite{demaine} give pairs of equal length
+requiring $\Omega(\log n)$ states. Howe et al.~\cite[Theorem~1.1]{howe}
+claim a lower bound of $(1-o(1))\log n\log\log n$ for unrestricted
+DFAs. We prove the following upper bound.
 
 \begin{theorem}\label{main}
   There is an absolute constant $C$ such that for every $n$ and distinct
@@ -82,7 +86,7 @@ The first marker and the use of separated moments follow Chase, with
 Xu's polynomial method for the moment estimate. The new ingredients are
 a second marker in the stream of occurrences of the first, a clock
 that controls collisions at every scale of the second marker, and the
-compression and counting of its timed occurrences.
+construction of a short timed trace whose match counts separate the inputs.
 Section~\ref{sec:overview} outlines the argument and
 Sections~\ref{sec:starts}--\ref{sec:states} prove
 Theorem~\ref{main}. Section~\ref{sec:lean} describes the Lean
@@ -174,33 +178,46 @@ reference copy on all but $O(\log n)$ gaps.
 
 \subsection{Why the three costs add}
 Let the binary marker have length $2k$ and the second marker at most
-$2h$ reports. Up to logarithmic factors the automaton has $k+p$ states,
-where the clock prime $p$ must be of order $h+\sqrt{n/(kh)}$. The three
-terms arise as follows.
+$2h$ reports. The state bound is
+\[
+  \widetilde O\!\left(k+h+\sqrt{n/(kh)}\right),
+\]
+where $\widetilde O$ suppresses logarithmic factors in $n$. The first
+term pays for reading the bits. The other two come from the two jobs of
+a single clock, for which we can choose a prime
+$p=\widetilde O(h+\sqrt{n/(kh)})$.
 \begin{itemize}
-  \item \emph{Reading the binary marker costs $k$.} The reader tracks
-    the time modulo $p$ and a partial match of the marker. It
-    keeps a partial match only at the polylogarithmically many phases
-    at which a completed match would be used. The two costs therefore
-    add instead of multiplying (Lemma~\ref{reader}).
-  \item \emph{Telling the reports of the second marker apart costs $h$.}
-    The clock must give different residues to most pairs among its
-    $2h$ timestamps (Lemma~\ref{clock}).
+  \item \emph{Reading the binary marker costs $k$.} The reader stores
+    the current phase and the length of the longest partial match that
+    can finish at a phase used by the scanner. For each positive length,
+    each possible finish phase determines the current phase. Thus each
+    length adds only polylogarithmically many states (Lemma~\ref{reader}).
+  \item \emph{Controlling collisions in every block costs $h$.}
+    In a reference copy of the second marker, call two reports a
+    collision if their times agree modulo $p$. Weight each collision by
+    the reciprocal of its distance in report indices. The clock makes
+    their total weight less than $1/8$ (Lemma~\ref{clock}). In any
+    contiguous block of $L$ reports each collision contributes more than
+    $1/L$, so the block contains fewer than $L/8$ colliding pairs.
   \item \emph{Distinguishing the start times costs $\sqrt{n/(kh)}$.}
-    At spacing $kh$ the moment discrepancy has a logarithm of this
-    order, and $p$ must not divide it (Lemma~\ref{moment}).
+    Write $Z$ for the nonzero moment discrepancy. At spacing $kh\le n$,
+    Lemma~\ref{moment} gives $\log|Z|=\widetilde O(\sqrt{n/(kh)})$.
+    We choose the same $p$ so that $p\nmid Z$ (Lemma~\ref{clock}).
 \end{itemize}
 Setting $k=h=\lceil n^{1/4}\rceil$ makes all three of order $n^{1/4}$.
 
-\subsection{How to recognize the second marker}
-The remaining difficulty is that the second marker can contain $2h$
-reports. Storing a position in that marker while running the binary
-reader would multiply two quarter-power costs. Three steps replace the
-long marker by a test with polylogarithmically many states.
+\subsection{From a long marker to a short counting test}
+The second marker can contain $2h$ reports. Storing a position in it
+while running the binary reader would multiply two quarter-power costs.
+For separation we only need a family of report intervals whose counts
+differ on the two inputs. We can therefore relax the tests for a copy,
+admitting other intervals, provided we can still select a family with
+unequal counts.
 \begin{enumerate}
-  \item Append the clock residue to every report label. For a suitable
-    clock, every block of the selected word contains, near its middle, a
-    letter that occurs only $O(\log n)$ times in the block
+  \item Append the clock residue to every report label. Among the copies
+    passing the gap tests, some word of these enriched labels has
+    different counts on the two inputs. Near the middle of every block
+    of this word is a letter that occurs only $O(\log n)$ times in the block
     (Section~\ref{sec:clock}). That occurrence can be identified by
     counting copies of its letter.
   \item Use the occurrence as a pivot. Two words that agree on the
@@ -209,14 +226,15 @@ long marker by a test with polylogarithmically many states.
     counter program, called a \emph{probe}
     (Section~\ref{sec:compression}). Only $O(\log n)$ probes are needed
     to preserve a difference between the inputs. The reports that
-    change these probes form a short subsequence, the \emph{trace},
-    which still contains the endpoints of the gap tests
-    (Section~\ref{sec:trace}).
+    change these probes form a short subsequence, the \emph{trace}.
+    The probes keep the endpoints of the selected gap tests. Grouping
+    intervals by their trace and by the time gaps modulo small primes
+    gives one short timed test with unequal counts (Section~\ref{sec:trace}).
   \item Turn one trace into a scanner. Its moves extend to permutations
     of a small set of cells, even with timing checks. Put one token in
-    each cell. The tokens' tallies sum to the number of matches,
-    including overlapping ones, so a single token distinguishes the
-    inputs modulo a small prime (Section~\ref{sec:scanner}).
+    each cell. Modulo a small prime, the tokens' tallies sum to the
+    number of matches, including overlapping ones. Some token therefore
+    has different tallies on the two inputs (Section~\ref{sec:scanner}).
 \end{enumerate}
 
 \subsection{Notation}
@@ -717,13 +735,14 @@ $\word(z)=V$ that pass all $m-1$ gap tests have nonzero weight.
   \end{equation}
 \end{lemma}
 
-The proof passes through the following sets of intervals, each of
-nonzero weight.
+The four classes $\cC_0,\ldots,\cC_3$ each have nonzero weight.
+The auxiliary set $\cE$ lets us test gaps on a trace while allowing the
+descriptor word to vary. Requiring the word to equal $V$ inside $\cE$
+recovers $\cC_0$, which supplies the nonzero weight needed in Step~3.
 \begin{center}\small
   \begin{tabular}{@{}ll@{}}
     $\cC_0$ & $\word(z)=V$, and $z$ passes a few gap tests $J$\\
-    $\cE$ & defined by a trace for addressing probes $S_1$;
-      satisfies $\cE\cap\{\word(z)=V\}=\cC_0$\\
+    $\cE$ & both ends kept, prescribed $S_1$-trace letters, and selected gap tests on that trace\\
     $\cC_1$ & $z\in\cE$ agrees with $V$ on a few distinguishing probes $S_2$\\
     $\cC_2$ & $z\in\cC_1$ whose trace for $S=S_1\cup S_2$ spells $U$\\
     $\cC_3$ & $z\in\cC_2$ with adjacent trace gaps in prescribed residue classes
@@ -1180,6 +1199,8 @@ details of presentation.
   \end{tabular}
 \end{center}
 
+{\small
 \bibliographystyle{unsrt}
 \bibliography{quarter-separation}
+}
 \end{document}
