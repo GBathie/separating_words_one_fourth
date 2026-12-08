@@ -5,7 +5,7 @@
 \definecolor{reportblue}{HTML}{205777}
 \tikzset{
   report label/.style={draw=reportblue,fill=reportblue!7,rounded corners=2pt,
-    minimum width=6.5mm,minimum height=5.5mm,inner sep=1pt},
+  minimum width=6.5mm,minimum height=5.5mm,inner sep=1pt},
   guide/.style={densely dotted,black!55},
   move/.style={-{Stealth[length=2mm]},thick,reportblue}
 }
@@ -37,7 +37,7 @@
 \newcommand{\tV}{\widetilde V}
 \newcommand{\tW}{\widetilde W}
 \title{A quarter-power upper bound for separating binary words}
-\author{Research note}
+\author{Gabriel Bathie}
 \date{}
 \begin{document}
 \maketitle
@@ -57,6 +57,14 @@
   through permutations of the scanner cells gives a tally that
   separates the inputs. The proof is formalized in Lean~4.
 \end{abstract}
+
+\paragraph{A note on how this paper was written.}
+The results in this paper were obtained by ChatGPT Astra~6.2.
+The author has checked the
+high-level argument and the statement of the formalized theorem, but
+not every detail of the proof.
+More details on this result was obtained in Appendix~\ref{app:history} (written by
+the author).
 
 \section{Introduction}\label{sec:intro}
 A deterministic finite automaton (DFA) \emph{separates} two words if it
@@ -155,15 +163,15 @@ copies.
     }
     \foreach \a/\b/\start in {4/19/4,19/31/19}{
       \draw[reportblue,thick,decorate,decoration={brace,mirror,amplitude=4pt}]
-        (\a,-1.03) -- (\b,-1.03)
-        node[midway,below=5pt] {$Q$ starts at $\start$};
+      (\a,-1.03) -- (\b,-1.03)
+      node[midway,below=5pt] {$Q$ starts at $\start$};
     }
   \end{tikzpicture}
   \caption{Two markers on the input \((0001)^3\,0000001\,(0001)^3\).
     Each real report gives the end time of an occurrence of \(0001\)
     modulo \(3\). The star marks the time-zero report. The two copies of \(Q=1201\) share
     the report at time \(19\). Their starts are three report indices apart
-    and \(15\) bits apart.}
+  and \(15\) bits apart.}
   \label{fig:markers}
 \end{figure}
 
@@ -400,30 +408,30 @@ copies on the streams of $x$ and $y$. Put $r=1+\lfloor\log_2(2N)\rfloor$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-Call gap $j$ of a copy \emph{changed} if
-$\tau_{j+1}-\tau_j\ne t_{j+1}-t_j$. The difference $\gamma$ of the two
-gaps then satisfies $0<|\gamma|\le n$. At most half of the primes in
-$(\Gamma_0,\Gamma]$ divide $\gamma$. Indeed, by~\eqref{eq:chebyshev}
-their total log weight is at least $6(\log 2)\Gamma_0$ and each has log
-weight at most $2\log\Gamma_0$, so there are at least
-$3(\log 2)\Gamma_0/\log\Gamma_0$ of them. At most
-$\log n/\log\Gamma_0$ of them divide $\gamma$, and
-$\log n\le(\log 2)\Gamma_0$.
+  Call gap $j$ of a copy \emph{changed} if
+  $\tau_{j+1}-\tau_j\ne t_{j+1}-t_j$. The difference $\gamma$ of the two
+  gaps then satisfies $0<|\gamma|\le n$. At most half of the primes in
+  $(\Gamma_0,\Gamma]$ divide $\gamma$. Indeed, by~\eqref{eq:chebyshev}
+  their total log weight is at least $6(\log 2)\Gamma_0$ and each has log
+  weight at most $2\log\Gamma_0$, so there are at least
+  $3(\log 2)\Gamma_0/\log\Gamma_0$ of them. At most
+  $\log n/\log\Gamma_0$ of them divide $\gamma$, and
+  $\log n\le(\log 2)\Gamma_0$.
 
-Give each copy on either stream weight one and process the gaps in
-order. At gap $j$, a copy whose gap is unchanged keeps its weight. A
-copy whose gap is changed has its weight doubled if it passes test $j$
-and set to zero otherwise. For a uniformly random prime the expected
-total weight does not increase, so we can fix $q_j$ such that it does
-not increase. At the end a passing copy with $a$ changed gaps has
-weight $2^a$, and the total is at most the initial total $2N$. Hence
-$a\le\log_2(2N)$. Cutting the copy at its changed gaps gives at most
-$r$ blocks, and the offset from the designated timestamps is constant
-across unchanged gaps.
+  Give each copy on either stream weight one and process the gaps in
+  order. At gap $j$, a copy whose gap is unchanged keeps its weight. A
+  copy whose gap is changed has its weight doubled if it passes test $j$
+  and set to zero otherwise. For a uniformly random prime the expected
+  total weight does not increase, so we can fix $q_j$ such that it does
+  not increase. At the end a passing copy with $a$ changed gaps has
+  weight $2^a$, and the total is at most the initial total $2N$. Hence
+  $a\le\log_2(2N)$. Cutting the copy at its changed gaps gives at most
+  $r$ blocks, and the offset from the designated timestamps is constant
+  across unchanged gaps.
 
-The designated copy is passing, and the other stream has no copy
-starting at $t_1$. Hence $A\ne B$. Both are subsets of $H$-separated
-sets.
+  The designated copy is passing, and the other stream has no copy
+  starting at $t_1$. Hence $A\ne B$. Both are subsets of $H$-separated
+  sets.
 \end{proof}
 
 \subsection{From spacing to a nonzero moment}
@@ -437,25 +445,25 @@ sets.
   Here $t^0=1$, including at $t=0$.
 \end{lemma}
 \begin{proof}
-Cancel common points and let $a$ be the least remaining time. Give the
-remaining points weight $+1$ if they lie in $A$ and $-1$ if they lie in
-$B$. The set containing $a$ has no point in $(a,a+H)$ and the other has
-at most one. Let $u$ be that exceptional point if it exists, and $a+1$
-otherwise. Either way $a<u\le n+1$.
+  Cancel common points and let $a$ be the least remaining time. Give the
+  remaining points weight $+1$ if they lie in $A$ and $-1$ if they lie in
+  $B$. The set containing $a$ has no point in $(a,a+H)$ and the other has
+  at most one. Let $u$ be that exceptional point if it exists, and $a+1$
+  otherwise. Either way $a<u\le n+1$.
 
-With the Chebyshev polynomial $T_d$ put
-\[
-  G(t)=(u-t)\left[T_d\!\left(1+\frac Hn-\frac{2(t-a)}n\right)\right]^b.
-\]
-For $z\ge0$ we have $T_d(1+z)\ge1+d^2z$. Indeed, by the recurrence
-$T_{i+1}=2(1+z)T_i-T_{i-1}$ the first difference $T_1-T_0$ equals $z$,
-and each later difference exceeds the preceding one by
-$2zT_i(1+z)\ge2z$. Hence $|G(a)|\ge2^b$. The exceptional term vanishes.
-For $a+H\le t\le n$ the argument of $T_d$ lies in $[-1,1]$, where
-$|T_d|\le1$. These terms have absolute sum at most $(n+1)^2$, since
-there are at most $n+1$ of them and $|u-t|\le n+1$. The weighted sum of
-$G$ is therefore nonzero. Since $\deg G\le db+1$, the weighted sum of
-some monomial $t^j$ with $j\le db+1$ is nonzero.
+  With the Chebyshev polynomial $T_d$ put
+  \[
+    G(t)=(u-t)\left[T_d\!\left(1+\frac Hn-\frac{2(t-a)}n\right)\right]^b.
+  \]
+  For $z\ge0$ we have $T_d(1+z)\ge1+d^2z$. Indeed, by the recurrence
+  $T_{i+1}=2(1+z)T_i-T_{i-1}$ the first difference $T_1-T_0$ equals $z$,
+  and each later difference exceeds the preceding one by
+  $2zT_i(1+z)\ge2z$. Hence $|G(a)|\ge2^b$. The exceptional term vanishes.
+  For $a+H\le t\le n$ the argument of $T_d$ lies in $[-1,1]$, where
+  $|T_d|\le1$. These terms have absolute sum at most $(n+1)^2$, since
+  there are at most $n+1$ of them and $|u-t|\le n+1$. The weighted sum of
+  $G$ is therefore nonzero. Since $\deg G\le db+1$, the weighted sum of
+  some monomial $t^j$ with $j\le db+1$ is nonzero.
 \end{proof}
 
 Apply Lemma~\ref{moment} to the sets $A,B$ of Lemma~\ref{gap-filter}
@@ -552,27 +560,27 @@ finish at $(2,2)$, and the final $c,b$ change neither counter.
 
 \Needspace{10\baselineskip}
 \begin{definition}[Probe]\label{def:probe}
-A \emph{probe} is a program of one of two kinds, read on a word of
-descriptors from left to right.
-\begin{itemize}
-  \item A \emph{counting probe} for a letter $c$ has one counter, which
-    counts the occurrences of $c$.
-  \item A \emph{branching probe} specifies a letter $c$, a rank
-    $\rho\ge0$, a side and a child probe. Its outer counter counts the
-    occurrences of $c$. The child reads only the letters strictly on
-    the specified side of occurrence number $\rho$ of $c$, numbering
-    occurrences from zero. Thus a left child reads a letter if the
-    outer counter is at most $\rho$ beforehand and the letter is not
-    occurrence number $\rho$ itself. A right child reads a letter if the
-    outer counter exceeds $\rho$ beforehand.
-\end{itemize}
-The \emph{state} of a probe is the vector of its counters, and its
-\emph{depth} is their number. Reading a letter $a$ applies an update
-map $\delta_a$ to the state. Write $\psi(W)$ for the state of the probe
-$\psi$ after reading $W$ from the zero state. The \emph{mass} of a
-state is the sum of its counters. The \emph{alphabet} of a probe
-consists of the letters named in its instructions, so its size is at
-most the depth.
+  A \emph{probe} is a program of one of two kinds, read on a word of
+  descriptors from left to right.
+  \begin{itemize}
+    \item A \emph{counting probe} for a letter $c$ has one counter, which
+      counts the occurrences of $c$.
+    \item A \emph{branching probe} specifies a letter $c$, a rank
+      $\rho\ge0$, a side and a child probe. Its outer counter counts the
+      occurrences of $c$. The child reads only the letters strictly on
+      the specified side of occurrence number $\rho$ of $c$, numbering
+      occurrences from zero. Thus a left child reads a letter if the
+      outer counter is at most $\rho$ beforehand and the letter is not
+      occurrence number $\rho$ itself. A right child reads a letter if the
+      outer counter exceeds $\rho$ beforehand.
+  \end{itemize}
+  The \emph{state} of a probe is the vector of its counters, and its
+  \emph{depth} is their number. Reading a letter $a$ applies an update
+  map $\delta_a$ to the state. Write $\psi(W)$ for the state of the probe
+  $\psi$ after reading $W$ from the zero state. The \emph{mass} of a
+  state is the sum of its counters. The \emph{alphabet} of a probe
+  consists of the letters named in its instructions, so its size is at
+  most the depth.
 \end{definition}
 The probes are a design tool. The final DFA does not store their
 counters. It tracks a position in one fixed sequence of state changes.
@@ -584,13 +592,13 @@ counters. It tracks a position in one fixed sequence of state changes.
   increases its mass.
 \end{lemma}
 \begin{proof}
-Counters are only incremented, and a letter outside the alphabet
-increments none. For injectivity use induction on the depth. A counting
-probe adds a constant. For a branching probe, subtracting the known
-increment recovers the old outer counter. That counter and the letter
-$a$ determine whether the child read $a$. If so, the induction
-hypothesis recovers the old state of the child. Otherwise the child's
-state did not change.
+  Counters are only incremented, and a letter outside the alphabet
+  increments none. For injectivity use induction on the depth. A counting
+  probe adds a constant. For a branching probe, subtracting the known
+  increment recovers the old outer counter. That counter and the letter
+  $a$ determine whether the child read $a$. If so, the induction
+  hypothesis recovers the old state of the child. Otherwise the child's
+  state did not change.
 \end{proof}
 
 \begin{lemma}[Distinguishing and addressing]\label{probe}
@@ -639,14 +647,14 @@ surviving reports.
 
 \subsection{Traces}
 \begin{definition}[Trace, trimmed]\label{def:trace}
-Let $S$ be a finite family of probes and $z$ a finite sequence of
-reports. Run every probe of $S$ on the descriptors of $z$ from its zero
-state. A report of $z$ is \emph{kept} by $S$ if at least one probe
-changes state on reading it. The \emph{trace} $\tr_S(z)$ is the
-subsequence of kept reports, with their timestamps. For a word of
-descriptors the trace is defined in the same way, without timestamps.
-A nonempty $z$ is \emph{trimmed for $S$} if its first and last reports
-are kept.
+  Let $S$ be a finite family of probes and $z$ a finite sequence of
+  reports. Run every probe of $S$ on the descriptors of $z$ from its zero
+  state. A report of $z$ is \emph{kept} by $S$ if at least one probe
+  changes state on reading it. The \emph{trace} $\tr_S(z)$ is the
+  subsequence of kept reports, with their timestamps. For a word of
+  descriptors the trace is defined in the same way, without timestamps.
+  A nonempty $z$ is \emph{trimmed for $S$} if its first and last reports
+  are kept.
 \end{definition}
 
 \begin{lemma}[Trace invariant]\label{nested}
@@ -750,123 +758,123 @@ recovers $\cC_0$, which supplies the nonzero weight needed in Step~3.
 \end{center}
 
 \begin{proof}
-\emph{Step 1: few gap tests.}
-Apply Lemma~\ref{sparse} to the intervals with $\word(z)=V$ and the
-$m-1$ gap tests. It gives a set $J$ of at most $\log_2 M$ indices such
-that
-\[
-  \cC_0=\{z:\word(z)=V\text{ and }z\text{ passes test }j
-  \text{ for all }j\in J\}
-\]
-has nonzero weight.
+  \emph{Step 1: few gap tests.}
+  Apply Lemma~\ref{sparse} to the intervals with $\word(z)=V$ and the
+  $m-1$ gap tests. It gives a set $J$ of at most $\log_2 M$ indices such
+  that
+  \[
+    \cC_0=\{z:\word(z)=V\text{ and }z\text{ passes test }j
+    \text{ for all }j\in J\}
+  \]
+  has nonzero weight.
 
-\smallskip\noindent\emph{Step 2: address the tested slots.}
-Let $K$ consist of the slots $1$ and $m$ and the slots $j,j+1$ for
-$j\in J$. For each slot in $K$ choose a probe by the second part of
-Lemma~\ref{probe}, and let $S_1$ be the family of these probes. Put
-$V_0=\tr_{S_1}(V)$. Every slot $\kappa\in K$ of $V$ is kept and
-becomes a slot $f(\kappa)$ of $V_0$. The map $f$ is increasing, and
-$f(1),f(m)$ are the ends of $V_0$.
+  \smallskip\noindent\emph{Step 2: address the tested slots.}
+  Let $K$ consist of the slots $1$ and $m$ and the slots $j,j+1$ for
+  $j\in J$. For each slot in $K$ choose a probe by the second part of
+  Lemma~\ref{probe}, and let $S_1$ be the family of these probes. Put
+  $V_0=\tr_{S_1}(V)$. Every slot $\kappa\in K$ of $V$ is kept and
+  becomes a slot $f(\kappa)$ of $V_0$. The map $f$ is increasing, and
+  $f(1),f(m)$ are the ends of $V_0$.
 
-Let $\cE$ be the set of intervals $z$ that are trimmed for $S_1$,
-whose trace $\tr_{S_1}(z)$ has descriptor word $V_0$, and for which the
-timestamps of that trace at slots $f(j),f(j+1)$ pass test $j$ for
-every $j\in J$. If $\word(z)=V$, then $z$ is trimmed for $S_1$, its
-trace has descriptor word $V_0$, and slot $f(\kappa)$ of the trace is
-slot $\kappa$ of $z$, because the probes read only descriptors. Hence
-\[
-  \cE\cap\{z:\word(z)=V\}=\cC_0 .
-\]
+  Let $\cE$ be the set of intervals $z$ that are trimmed for $S_1$,
+  whose trace $\tr_{S_1}(z)$ has descriptor word $V_0$, and for which the
+  timestamps of that trace at slots $f(j),f(j+1)$ pass test $j$ for
+  every $j\in J$. If $\word(z)=V$, then $z$ is trimmed for $S_1$, its
+  trace has descriptor word $V_0$, and slot $f(\kappa)$ of the trace is
+  slot $\kappa$ of $z$, because the probes read only descriptors. Hence
+  \[
+    \cE\cap\{z:\word(z)=V\}=\cC_0 .
+  \]
 
-\smallskip\noindent\emph{Step 3: few distinguishing probes.}
-For each descriptor word $\tV\ne V$ of an interval in $\cE$ choose a
-probe $\psi$ by the first part of Lemma~\ref{probe}. An interval
-$z\in\cE$ satisfies $\psi(\word(z))=\psi(V)$ for all these probes
-exactly when $\word(z)=V$, that is, when $z\in\cC_0$. By
-Lemma~\ref{sparse} there is a family $S_2$ of at most $\log_2 M$ of
-these probes such that
-\[
-  \cC_1=\{z\in\cE:\psi(\word(z))=\psi(V)\text{ for all }\psi\in S_2\}
-\]
-has nonzero weight. Put $S=S_1\cup S_2$ and partition $\cC_1$ by the
-descriptor word of $\tr_S(z)$. Some class $\cC_2$ has nonzero weight.
-Let $U=u_1\cdots u_s$ be its word and fix an interval $z_*\in\cC_2$.
+  \smallskip\noindent\emph{Step 3: few distinguishing probes.}
+  For each descriptor word $\tV\ne V$ of an interval in $\cE$ choose a
+  probe $\psi$ by the first part of Lemma~\ref{probe}. An interval
+  $z\in\cE$ satisfies $\psi(\word(z))=\psi(V)$ for all these probes
+  exactly when $\word(z)=V$, that is, when $z\in\cC_0$. By
+  Lemma~\ref{sparse} there is a family $S_2$ of at most $\log_2 M$ of
+  these probes such that
+  \[
+    \cC_1=\{z\in\cE:\psi(\word(z))=\psi(V)\text{ for all }\psi\in S_2\}
+  \]
+  has nonzero weight. Put $S=S_1\cup S_2$ and partition $\cC_1$ by the
+  descriptor word of $\tr_S(z)$. Some class $\cC_2$ has nonzero weight.
+  Let $U=u_1\cdots u_s$ be its word and fix an interval $z_*\in\cC_2$.
 
-\smallskip\noindent\emph{Step 4: describe $\cC_2$ by the trace alone.}
-By Lemma~\ref{nested} applied to $z_*$ we have $\tr_{S_1}(U)=V_0$, and
-$U$ is trimmed for $S_1$. For $\kappa\in K$ let $g(\kappa)$ be the slot
-of $U$ that becomes slot $f(\kappa)$ of $V_0$. We claim that
-\begin{equation}\label{eq:claim}
-  \begin{aligned}
-  \cC_2=\{z:{}& z\text{ is trimmed for }S,\ \tr_S(z)\text{ spells }U,\\
-  &\text{and its timestamps at slots }g(j),g(j+1)
-  \text{ pass test }j\text{ for all }j\in J\}.
-  \end{aligned}
-\end{equation}
-Let $z$ be trimmed for $S$ with $\tr_S(z)$ spelling $U$. By
-Lemma~\ref{nested}, $z$ is trimmed for $S_1$, its trace $\tr_{S_1}(z)$
-spells $V_0$, and slot $f(\kappa)$ of $\tr_{S_1}(z)$ is the same report
-as slot $g(\kappa)$ of $\tr_S(z)$. Moreover every $\psi\in S_2$
-satisfies $\psi(\word(z))=\psi(U)=\psi(\word(z_*))=\psi(V)$. Thus $z$
-belongs to $\cC_2$ if and only if its timestamps at $g(j),g(j+1)$ pass
-test $j$ for all $j\in J$. Conversely every $z\in\cC_2$ is trimmed for
-$S_1$ and has $\tr_S(z)$ spelling $U$, so it is trimmed for $S$ by
-Lemma~\ref{nested}. This proves~\eqref{eq:claim}.
+  \smallskip\noindent\emph{Step 4: describe $\cC_2$ by the trace alone.}
+  By Lemma~\ref{nested} applied to $z_*$ we have $\tr_{S_1}(U)=V_0$, and
+  $U$ is trimmed for $S_1$. For $\kappa\in K$ let $g(\kappa)$ be the slot
+  of $U$ that becomes slot $f(\kappa)$ of $V_0$. We claim that
+  \begin{equation}\label{eq:claim}
+    \begin{aligned}
+      \cC_2=\{z:{}& z\text{ is trimmed for }S,\ \tr_S(z)\text{ spells }U,\\
+        &\text{and its timestamps at slots }g(j),g(j+1)
+      \text{ pass test }j\text{ for all }j\in J\}.
+    \end{aligned}
+  \end{equation}
+  Let $z$ be trimmed for $S$ with $\tr_S(z)$ spelling $U$. By
+  Lemma~\ref{nested}, $z$ is trimmed for $S_1$, its trace $\tr_{S_1}(z)$
+  spells $V_0$, and slot $f(\kappa)$ of $\tr_{S_1}(z)$ is the same report
+  as slot $g(\kappa)$ of $\tr_S(z)$. Moreover every $\psi\in S_2$
+  satisfies $\psi(\word(z))=\psi(U)=\psi(\word(z_*))=\psi(V)$. Thus $z$
+  belongs to $\cC_2$ if and only if its timestamps at $g(j),g(j+1)$ pass
+  test $j$ for all $j\in J$. Conversely every $z\in\cC_2$ is trimmed for
+  $S_1$ and has $\tr_S(z)$ spelling $U$, so it is trimmed for $S$ by
+  Lemma~\ref{nested}. This proves~\eqref{eq:claim}.
 
-Figure~\ref{fig:trace} illustrates why a test on two adjacent slots of
-$V$ can span several edges of $U$.
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[x=1.55cm,y=.95cm,font=\small]
-    \node[anchor=east] at (-.35,0) {Interval};
-    \node[anchor=east] at (-.35,-1) {$S$-trace};
-    \node[anchor=east] at (-.35,-2) {$S_1$-trace};
-    \foreach \i/\c/\t in {0/a/10,1/e/12,2/c/15,3/b/18,4/d/23}
+  Figure~\ref{fig:trace} illustrates why a test on two adjacent slots of
+  $V$ can span several edges of $U$.
+  \begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.55cm,y=.95cm,font=\small]
+      \node[anchor=east] at (-.35,0) {Interval};
+      \node[anchor=east] at (-.35,-1) {$S$-trace};
+      \node[anchor=east] at (-.35,-2) {$S_1$-trace};
+      \foreach \i/\c/\t in {0/a/10,1/e/12,2/c/15,3/b/18,4/d/23}
       \node[report label] (raw\i) at (\i,0) {$\mathsf{\c}_{\t}$};
-    \foreach \i/\c/\t in {0/a/10,2/c/15,3/b/18,4/d/23}{
-      \node[report label] (big\i) at (\i,-1) {$\mathsf{\c}_{\t}$};
-      \draw[guide] (raw\i) -- (big\i);
-    }
-    \foreach \i/\c/\t in {0/a/10,3/b/18,4/d/23}{
-      \node[report label] (small\i) at (\i,-2) {$\mathsf{\c}_{\t}$};
-      \draw[guide] (big\i) -- (small\i);
-    }
-    \draw[move] (big0) -- node[midway,above] {$+5$} (big2);
-    \draw[move] (big2) -- node[midway,above] {$+3$} (big3);
-    \draw[move] (small0) -- node[midway,above] {$+8$} (small3);
-  \end{tikzpicture}
-  \caption{Lifting the first gap of \(V=abcd\). Let \(S_1\) count
-    \(a,b,d\) separately, and let \(S\) also count \(c\).
-    Subscripts are timestamps. On the displayed interval the reports
-    \(a_{10},b_{18}\) have slots \(1,2\) in the \(S_1\)-trace
-    and slots \(1,3\) in the \(S\)-trace. A gap test modulo \(7\)
+      \foreach \i/\c/\t in {0/a/10,2/c/15,3/b/18,4/d/23}{
+        \node[report label] (big\i) at (\i,-1) {$\mathsf{\c}_{\t}$};
+        \draw[guide] (raw\i) -- (big\i);
+      }
+      \foreach \i/\c/\t in {0/a/10,3/b/18,4/d/23}{
+        \node[report label] (small\i) at (\i,-2) {$\mathsf{\c}_{\t}$};
+        \draw[guide] (big\i) -- (small\i);
+      }
+      \draw[move] (big0) -- node[midway,above] {$+5$} (big2);
+      \draw[move] (big2) -- node[midway,above] {$+3$} (big3);
+      \draw[move] (small0) -- node[midway,above] {$+8$} (small3);
+    \end{tikzpicture}
+    \caption{Lifting the first gap of \(V=abcd\). Let \(S_1\) count
+      \(a,b,d\) separately, and let \(S\) also count \(c\).
+      Subscripts are timestamps. On the displayed interval the reports
+      \(a_{10},b_{18}\) have slots \(1,2\) in the \(S_1\)-trace
+      and slots \(1,3\) in the \(S\)-trace. A gap test modulo \(7\)
     can use the two edge residues since \(5+3\equiv1\pmod7\).}
-  \label{fig:trace}
-\end{figure}
+    \label{fig:trace}
+  \end{figure}
 
-\smallskip\noindent\emph{Step 5: tests on adjacent slots.}
-Call the pair of slots $e,e+1$ of $U$ \emph{edge} $e$. Since $g$ is
-increasing, the spans $[g(j),g(j+1))$ for $j\in J$ are disjoint. Put
-$\mu_e=q_j$ if edge $e$ lies in the span of $j$, and $\mu_e=1$ if it
-lies in no span. Partition $\cC_2$ by the vector of residues
-$(\tau_{e+1}-\tau_e)\bmod\mu_e$ and fix a vector $(v_e)$ whose class
-$\cC_3$ has nonzero weight. Along the span of $j$ the adjacent
-differences sum to the difference of the timestamps at $g(j)$ and
-$g(j+1)$. Its residue modulo $q_j$ is therefore determined by $(v_e)$,
-and it passes test $j$ for the intervals in $\cC_3$. Hence every $z$
-with properties 1--3 of the lemma passes the tests
-in~\eqref{eq:claim}, and $\cC_3$ consists exactly of the intervals with
-properties 1--3.
+  \smallskip\noindent\emph{Step 5: tests on adjacent slots.}
+  Call the pair of slots $e,e+1$ of $U$ \emph{edge} $e$. Since $g$ is
+  increasing, the spans $[g(j),g(j+1))$ for $j\in J$ are disjoint. Put
+  $\mu_e=q_j$ if edge $e$ lies in the span of $j$, and $\mu_e=1$ if it
+  lies in no span. Partition $\cC_2$ by the vector of residues
+  $(\tau_{e+1}-\tau_e)\bmod\mu_e$ and fix a vector $(v_e)$ whose class
+  $\cC_3$ has nonzero weight. Along the span of $j$ the adjacent
+  differences sum to the difference of the timestamps at $g(j)$ and
+  $g(j+1)$. Its residue modulo $q_j$ is therefore determined by $(v_e)$,
+  and it passes test $j$ for the intervals in $\cC_3$. Hence every $z$
+  with properties 1--3 of the lemma passes the tests
+  in~\eqref{eq:claim}, and $\cC_3$ consists exactly of the intervals with
+  properties 1--3.
 
-\smallskip\noindent\emph{Bounds.}
-We have $|S_1|\le2+2\log_2 M$ and $|S_2|\le\log_2 M$, and every
-alphabet has at most $D_0$ letters. For $\psi\in S_2$ we have
-$\psi(U)=\psi(V)$, as shown in Step 4. For $\psi\in S_1$ the same holds
-by Lemma~\ref{nested}, since $U$ and $V$ have the same $S_1$-trace.
-All these states have mass at most $RD_0$ by Lemma~\ref{probe}, so
-$s\le|S|RD_0$ by~\eqref{eq:trace-length} applied to $U$, which is its
-own trace. Finally $s\ge1$ because $\cC_2$ is nonempty and consists of
-trimmed intervals.
+  \smallskip\noindent\emph{Bounds.}
+  We have $|S_1|\le2+2\log_2 M$ and $|S_2|\le\log_2 M$, and every
+  alphabet has at most $D_0$ letters. For $\psi\in S_2$ we have
+  $\psi(U)=\psi(V)$, as shown in Step 4. For $\psi\in S_1$ the same holds
+  by Lemma~\ref{nested}, since $U$ and $V$ have the same $S_1$-trace.
+  All these states have mass at most $RD_0$ by Lemma~\ref{probe}, so
+  $s\le|S|RD_0$ by~\eqref{eq:trace-length} applied to $U$, which is its
+  own trace. Finally $s\ge1$ because $\cC_2$ is nonempty and consists of
+  trimmed intervals.
 \end{proof}
 
 In terms of $\lam$ we have $\log_2M=O(\lam)$, $R=O(\lam)$, $D_0=O(\lam)$
@@ -884,9 +892,9 @@ matches, including those that share reports.
 
 \subsection{The scanner}
 \begin{definition}[Guard]
-For $0\le j\le s$ run the probes of $S$ on the prefix $u_1\cdots u_j$.
-The \emph{guard} $F_j$ is the set of descriptors that would change at
-least one of the resulting states.
+  For $0\le j\le s$ run the probes of $S$ on the prefix $u_1\cdots u_j$.
+  The \emph{guard} $F_j$ is the set of descriptors that would change at
+  least one of the resulting states.
 \end{definition}
 
 \begin{lemma}[Guards]\label{guards}
@@ -1010,24 +1018,24 @@ partial matches. Instead it follows one token.
     \node at (1.45,1.15) {Stage permutation on \(a\)};
     \node at (6.2,1.15) {Three successive reports};
     \foreach \i/\x in {0/0,1/1.45,2/2.9}
-      \node[draw,circle,minimum size=6.5mm,inner sep=0pt] (stage\i) at (\x,0) {$\i$};
+    \node[draw,circle,minimum size=6.5mm,inner sep=0pt] (stage\i) at (\x,0) {$\i$};
     \draw[move] (stage0) -- node[above] {$a$} (stage1);
     \draw[move] (stage1) -- node[above] {$a$} (stage2);
     \draw[-{Stealth[length=2mm]},dashed] (stage2.south)
-      to[out=-90,in=-90,looseness=.65] node[midway,below] {completion edge} (stage0.south);
+    to[out=-90,in=-90,looseness=.65] node[midway,below] {completion edge} (stage0.south);
     \foreach \i/\x in {1/4.65,2/6.2,3/7.75}
-      \node[report label] at (\x,0) {$a_{\i}$};
+    \node[report label] at (\x,0) {$a_{\i}$};
     \draw[thick,reportblue,decorate,decoration={brace,amplitude=4pt}]
-      (4.65,.32) -- (6.2,.32) node[midway,above=4pt] {token \(0\)};
+    (4.65,.32) -- (6.2,.32) node[midway,above=4pt] {token \(0\)};
     \draw[thick,reportblue,decorate,decoration={brace,mirror,amplitude=4pt}]
-      (6.2,-.32) -- (7.75,-.32) node[midway,below=4pt] {token \(2\)};
+    (6.2,-.32) -- (7.75,-.32) node[midway,below=4pt] {token \(2\)};
   \end{tikzpicture}
   \caption{Counting \(aa\) with all moduli equal to one. Tokens are named
     by their initial stage. Token \(0\) takes the two solid edges on
     reports \(1,2\). Token \(2\) reaches the source on the dashed edge
     at report \(1\), becomes live there, and takes the solid edges on
     reports \(2,3\). The dashed edge completes the permutation and is
-    not legal.}
+  not legal.}
   \label{fig:tokens}
 \end{figure}
 
@@ -1045,22 +1053,22 @@ If it is now live and at the sink, its tally increases by one.
   different final tallies on the two retained streams.
 \end{lemma}
 \begin{proof}
-For a cell $\xi$ let $\omega(\xi)$ be the number of suffixes of the
-prefix read so far whose steps walk legally from the source to $\xi$,
-counting the empty suffix for the source. Let a report with step $\Pi$
-arrive. A nonempty suffix ending at $\xi$ extends a suffix ending at
-$\Pi^{-1}\xi$ by a legal step, so
-\[
-  \omega_{\rm new}(\xi)=[\xi\text{ is the source}]
-  +[\Pi\text{ is legal at }\Pi^{-1}\xi]\,\omega(\Pi^{-1}\xi).
-\]
-The two terms cannot both be nonzero, because no legal step arrives at
-the source. By induction $\omega(\xi)\in\{0,1\}$ is the live flag of
-the token currently at $\xi$. By Lemma~\ref{walks} the accepted
-intervals ending at the current report number $\omega(\mathrm{sink})$.
-Hence each accepted interval increases exactly one tally, at its last
-report. Since $P\nmid\delta$, the sums of the tallies on the two
-streams differ modulo $P$, and so do the tallies of some token.
+  For a cell $\xi$ let $\omega(\xi)$ be the number of suffixes of the
+  prefix read so far whose steps walk legally from the source to $\xi$,
+  counting the empty suffix for the source. Let a report with step $\Pi$
+  arrive. A nonempty suffix ending at $\xi$ extends a suffix ending at
+  $\Pi^{-1}\xi$ by a legal step, so
+  \[
+    \omega_{\rm new}(\xi)=[\xi\text{ is the source}]
+    +[\Pi\text{ is legal at }\Pi^{-1}\xi]\,\omega(\Pi^{-1}\xi).
+  \]
+  The two terms cannot both be nonzero, because no legal step arrives at
+  the source. By induction $\omega(\xi)\in\{0,1\}$ is the live flag of
+  the token currently at $\xi$. By Lemma~\ref{walks} the accepted
+  intervals ending at the current report number $\omega(\mathrm{sink})$.
+  Hence each accepted interval increases exactly one tally, at its last
+  report. Since $P\nmid\delta$, the sums of the tallies on the two
+  streams differ modulo $P$, and so do the tallies of some token.
 \end{proof}
 
 The state of one token consists of its cell, its live flag and its
@@ -1131,20 +1139,20 @@ avoids the product.
 
 \subsection{Choosing the scales}
 \begin{proof}[Proof of Theorem~\ref{main}]
-For $n\ge1$ put $k=h=d=\lceil n^{1/4}\rceil$. Then $d^2H\ge n$, and
-$2^{2\ell}>(n+1)^2$, as Lemma~\ref{moment} requires. The two early
-separators of Section~\ref{sec:starts} have $O(k\lam)$ states.
-Otherwise~\eqref{eq:Z} gives $\log|Z|=O(n^{1/4}\lam^2)$. Since
-$m\le2h$ and $q_0=O(\lam)$, Lemma~\ref{clock} gives
-$p=O(n^{1/4}\lam^2)$. By Lemma~\ref{assembly},~\eqref{eq:orders} and
-$P=O(\lam)$ the number of states is at most
-\[
-  \underbrace{\big(pq_0+(2k-1)|\cD|\big)}_{O(n^{1/4}\lam^3)}
-  \;\underbrace{(s+1)\Gamma\cdot2P}_{O(\lam^5)}
-  = O(n^{1/4}\lam^8).
-\]
-The implied constants are absolute, and for $n=0$ there is no distinct
-pair.
+  For $n\ge1$ put $k=h=d=\lceil n^{1/4}\rceil$. Then $d^2H\ge n$, and
+  $2^{2\ell}>(n+1)^2$, as Lemma~\ref{moment} requires. The two early
+  separators of Section~\ref{sec:starts} have $O(k\lam)$ states.
+  Otherwise~\eqref{eq:Z} gives $\log|Z|=O(n^{1/4}\lam^2)$. Since
+  $m\le2h$ and $q_0=O(\lam)$, Lemma~\ref{clock} gives
+  $p=O(n^{1/4}\lam^2)$. By Lemma~\ref{assembly},~\eqref{eq:orders} and
+  $P=O(\lam)$ the number of states is at most
+  \[
+    \underbrace{\big(pq_0+(2k-1)|\cD|\big)}_{O(n^{1/4}\lam^3)}
+    \;\underbrace{(s+1)\Gamma\cdot2P}_{O(\lam^5)}
+    = O(n^{1/4}\lam^8).
+  \]
+  The implied constants are absolute, and for $n=0$ there is no distinct
+  pair.
 \end{proof}
 
 \begin{remark}[Choice of scales]
@@ -1199,8 +1207,61 @@ details of presentation.
   \end{tabular}
 \end{center}
 
-{\small
 \bibliographystyle{unsrt}
 \bibliography{quarter-separation}
-}
+
+\appendix
+\section{How this result was obtained}\label{app:history}
+\emph{This appendix is written by the author. The rest of this
+document and the Lean formalization were written by an AI system.}
+
+\paragraph{Background.}
+I have been fascinated by the separating words problem for a long time.
+I have also been frustrated by recent announcements by OpenAI and
+Anthropic: they have solved many open problems in mathematics and
+computer science using LLMs, but every time I tried, I had no luck. I
+recently got access to ChatGPT Astra~6.2, and tried again, asking it to
+make progress on the separating words problem. The state of the art on
+this problem was an upper bound of $O(n^{1/3}\log^7 n)$ states, due to
+Chase~\cite{chase}.
+
+I started quite simply:
+\begin{quote}\small\ttfamily
+  Let's make improvements on the separating words problem. For example,
+  can we get O(n\^{}(1/3-eps)) states? Start with a literature search,
+  make a plan. My recent paper can be a good starting point for
+  reference (the half-adversarial case, not necesarily for the
+  techniques).
+\end{quote}
+It came back claiming that it had found no improvement. Frustrating. In
+my frustration, I told it
+\begin{quote}\small\ttfamily
+  You task is to find that improvement. Get to work, do not stop until
+  you have either an improvement, or a matching lower bound.
+\end{quote}
+It came back telling me that it had improved the upper bound from
+$O(n^{1/3}\log^7 n)$ to $O(n^{1/3}\log^2 n)$. Great, but not what I was looking for.
+I countered with
+\begin{quote}\small\ttfamily
+  You task is now to find an improvement in the exponent: find c < 1/3.
+  Get to work, do not stop until you have either an improvement, or a
+  matching lower bound.
+\end{quote}
+It then decided to use the \texttt{/goal} command, which I did not know
+about. This command asks it to attack a problem and not stop until it
+is solved. I went to sleep and, to my surprise, when I came back the
+next day, it had found an upper bound of $n^{2/7}$ states (ignoring
+logarithmic factors), by improving the construction of Chase with new
+ideas. So I gave it a new \texttt{/goal}, this time with $c < 2/7$. It
+found $3/11$; I asked again, and it found $4/15$. Then I asked it to
+step back and push this idea to the limit, and it gave $c = 1/4$.
+
+I asked it to formalize the result in Lean~4, and to write a \LaTeX{}
+document that explains the proof (and asked it ten times to clarify the
+proof, structure it, and add figures). The Lean statement of the
+theorem, reproduced in Section~\ref{sec:lean}, is short and easy to
+understand. The high-level argument of this document is compelling, so
+I am confident that the theorem is correct. I have not checked all the
+details, though.
+
 \end{document}
