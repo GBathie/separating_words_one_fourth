@@ -5,7 +5,7 @@ This README is humain-written. The rest of the repo is AI-authored.
 ## Background
 
 I've been fascinated by the Separating Words problem for a long time.
-I've also been frustrated by the recent announcements by OpenAI and Anthropic: they've solved a lot of open math/CS problem using LLMs, but every time I tried, I got no luck.
+I've also been frustrated by the recent announcements by OpenAI and Anthropic: they've solved a lot of open math/CS problem using LLMs, but every time I tried using AI to solve a research problem, I got no luck.
 I recently got access to ChatGPT Astra 6.2, and tried again, asking it to make progress on the Separating Words problem. 
 
 The state of the art on this problem is an upper bound of $O(n^{1/3}(\log n)^7)$ states, by Z. Chase in 2021.
@@ -17,7 +17,7 @@ I started quite simply:
 It came back claiming that it had found no improvement. Frustrating. In my frustration, I told it
 > You task is to find that improvement. Get to work, do not stop until you have either an improvement, or a matching lower bound.
 
-It came back telling me that it had improved the upper bound from $O(n^1/3 (\log n)^7)$ to $O(n^1/3 (\log n)^2)$.
+It came back telling me that it had improved the upper bound from $O(n^{1/3} (\log n)^7)$ to $O(n^{1/3} (\log n)^2)$. Great, but not what I was looking for.
 
 I countered with
 > You task is now to find an improvement in the exponent: find c < 1/3. Get to work, do not stop until you have either an improvement, or a matching lower bound.
