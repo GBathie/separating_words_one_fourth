@@ -6,12 +6,13 @@ public import SeparatingWords.Clocks
 @[expose] public section
 
 namespace SeparatingWords.Quarter
+
 open Finset Real
 
 /-- Count a collision by its left index and its positive displacement minus one. -/
 def collisions (t : ℕ → ℕ) (p a l : ℕ) : Finset (ℕ × ℕ) :=
-  (Ico a (a+l) ×ˢ range l).filter fun z =>
-    z.1 + (z.2+1) < a+l ∧ p ∣ t (z.1+(z.2+1)) - t z.1
+  (Ico a (a + l) ×ˢ range l).filter fun z =>
+    z.1 + (z.2 + 1) < a + l ∧ p ∣ t (z.1 + (z.2 + 1)) - t z.1
 
 /-- One prime controls collisions simultaneously in every nonempty index interval. -/
 theorem harmonic_clock :
