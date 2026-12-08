@@ -1,0 +1,651 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks,pdftitle={A quarter-power upper bound for separating binary words}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\lam}{\lambda}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\title{A quarter-power upper bound for separating binary words}
+\author{Research note}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For any two distinct binary words of length $n$, we construct a complete
+deterministic finite automaton (DFA) that accepts exactly one of them using
+$O(n^{1/4}\log^8 n)$ states. We record the occurrences of a short binary
+word and look for a second pattern among those records. The two levels
+of spacing reduce the size of the clock needed to distinguish the inputs.
+To recognize the second pattern within the same state budget, we select
+short counter tests whose changes identify a subsequence of reports.
+A permutation on progress stages and clock values counts overlapping
+matches of this subsequence with the required timings.
+\end{abstract}
+
+\begin{theorem}\label{main}
+There is an absolute constant $C$ such that for every $n$ and distinct
+$x,y\in\{0,1\}^n$ some complete binary DFA accepting exactly one of
+$x,y$ has at most $C n^{1/4}(\log(2n+2))^8$ states.
+\end{theorem}
+
+\section{Overview}\label{sec:overview}
+
+We may use both candidate words $x,y$ to design the automaton. Once
+built, it reads its input from left to right. Our strategy is to find
+a pattern with different occurrence counts in $x$ and $y$. Even a
+modular count will separate them if the modulus does not divide the
+difference. The cost lies in recognizing which occurrences to count.
+
+\subsection{Chase's cube-root argument}
+A \emph{marker} is a short word whose occurrences we record. For example,
+$001$ ends at positions $3,6$ in $0010011$ and at positions $3,7$ in
+$0011001$. Both words contain two copies. Counting just the copies
+ending at an even position separates them.
+
+Chase obtains such a discrepancy for an arbitrary pair by choosing a
+marker at the first differing bit. The two windows ending there have the
+same prefix and different last bits. A periodicity argument used by
+Robson shows that one window has a long least period, so its occurrences
+are far apart. Its sets of end positions $A$ and $B$ differ at the
+chosen bit. When the spacing is of order $n^{1/3}$, Chase proves that
+there is a low-degree moment on which the sets differ. For its degree $j$,
+\[
+                 Z=\sum_{a\in A}a^j-\sum_{b\in B}b^j\ne0.
+\]
+Choose a prime $p$ that does not divide $Z$. If $A$ and $B$ had equal
+counts in every residue class modulo $p$, their moments would agree
+modulo $p$. Hence one clock phase selects a class with different
+counts, just as the even phase does in the example.
+
+Choosing $p$ at least as large as the marker length makes the candidate
+windows ending at that phase disjoint. The clock tells the automaton which bit of the
+marker to check, and one flag records whether the window has matched
+so far. Counting completed matches modulo a second small prime gives
+Chase's $O(n^{1/3}\log^7 n)$ bound~\cite[Theorems 1--2, Lemma 4.1
+and Proposition 5.3]{chase}. Chase obtains the moment estimate by
+complex analysis. We use the elementary Chebyshev cutoff method of
+Xu~\cite[Section 3]{xu}. For spacing $k$, the resulting clock costs
+$\sqrt{n/k}$ up to logarithmic factors. Balancing this cost with the
+marker length $O(k)$ gives $k$ of order $n^{1/3}$.
+
+\subsection{A second marker in the report stream}
+To obtain wider spacing, we apply the marker argument a second time.
+Each occurrence of the binary marker emits a \emph{report} labelled by
+its end time modulo a small prime. The sequence of labels is itself a
+word, in which we choose a second marker. If binary reports are at
+least $k$ bits apart and starts of the
+second marker are at least $h$ reports apart, those starts are at least
+$kh$ \emph{bits} apart. Small-prime tests on the gaps between reports
+preserve a difference between the inputs and control how much the timing
+of a surviving copy can vary. For example, two copies with report times
+$(10,16,24)$ and $(30,36,44)$ have the same gaps $(6,8)$. Every
+duration test treats them alike. Moving the last report to $45$ changes
+the second gap, which even a parity test detects. In general we choose
+the gap primes so that each surviving copy agrees with a reference
+copy on all but $O(\log n)$ gaps. At spacing $kh$ the moment argument costs
+only $\sqrt{n/(kh)}$ up to logarithmic factors. 
+
+Up to logarithmic factors, the three costs in our construction are
+\[
+ \underbrace{k}_{\text{read the binary marker}}
+ \quad+\quad
+ \underbrace{h}_{\text{label the second marker}}
+ \quad+\quad
+ \underbrace{\sqrt{n/(kh)}}_{\text{distinguish its start times}}.
+\]
+Setting $k=h=\lceil n^{1/4}\rceil$ makes all three of order $n^{1/4}$.
+It remains to recognize the relevant report intervals from the original
+bits at a cost of only a polylogarithmic factor.
+
+\subsection{How to recognize the report intervals}
+The difficulty is that the second marker can contain $2h$ reports.
+Storing one's position in that marker while running the binary reader
+would multiply two quarter-power costs. The following three steps
+replace the long marker by a test with only polylogarithmically many states.
+\begin{enumerate}
+\item Append a clock residue to every report label. For one choice of
+clock, every block of the selected word contains, near its middle, a
+label that occurs only $O(\log n)$ times in the block
+(Section~\ref{sec:clock}). We can identify that particular occurrence
+by counting copies of its label.
+\item Use the occurrence as a pivot. Two words that agree on the
+number of pivot labels but differ somewhere must differ on one side
+of the chosen occurrence. Recursing on that side gives a short test,
+called a \emph{probe} (Section~\ref{sec:compression}). Only
+$O(\log n)$ probes are needed to preserve a difference in interval
+counts. The reports that change these probes form a short subsequence,
+the \emph{trace}. Its slots preserve the endpoints of the timing tests
+(Section~\ref{sec:trace}).
+\item Turn one trace into a scanner. Its valid moves extend to
+permutations, even with timing checks. Imagine one token in each cell.
+Their tallies sum to the number of matches, including overlaps. A
+single token therefore distinguishes the inputs modulo a small prime
+(Sections~\ref{sec:scanner} and~\ref{sec:states}).
+\end{enumerate}
+The first marker and the use of separated moments follow Chase, with
+Xu's elementary polynomial method for the moment estimate. The second
+marker, the choice of a clock that controls collisions at every scale,
+and the compression and counting of its timed report intervals are the
+additional ingredients for the quarter-power bound.
+
+\section{Separated start times}\label{sec:starts}
+Assume $n\ge1$ and fix positive integers $k,h$. Put $H=kh$,
+$\lam=\log(2n+2)$ and $\ell=\lfloor\log_2(n+1)\rfloor+1$.
+A report's \emph{index} is its position in the report stream. Its
+\emph{timestamp} is the number of input bits read when it is emitted.
+We seek two different sets of timestamps, each with successive elements
+at least $H$ apart.
+
+\subsection{Two markers}
+We use the elementary Chebyshev bounds on
+$\vartheta(K)=\sum_{p\le K}\log p$, with the sum over primes.
+For sufficiently large integers $K$,
+$(\log 2)K/2\le\vartheta(K)\le(\log4)K$.
+Thus for any nonzero integer $D$ and cutoff $b\ge0$ there is a prime
+$p>b$ avoiding $D$ of size $O(1+b+\log |D|)$. Indeed, take $K$ of
+this order with $\vartheta(K)>\vartheta(b)+\log|D|$. The product
+of the primes in $(b,K]$ then exceeds $|D|$.
+
+If the first difference is among the first $2k$ bits, a DFA can read
+the bit at that position using $O(k)$ states. Otherwise the two
+length-$2k$ windows ending at the difference agree except at their
+last position $e=2k-1$, numbered from zero. One window $w$ has least
+period at least $k$. Indeed, if the windows had respective periods
+$u,v<k$, the path of positions
+\[
+                   e,\quad e-u,\quad e-u-v,\quad e-v,\quad e
+\]
+would equate their last letters. Take the four steps in the first,
+second, first and second window, respectively. All three intermediate
+positions lie in the common prefix. Overlapping copies at distance
+less than $k$ would give $w$ a smaller period. Thus the end times of
+$w$ on each input are $k$-separated, and just one input reports at the
+first difference. If the report counts differ, a prefix matcher for
+$w$ and a counter modulo a prime avoiding the count difference give
+an $O(k\lam)$-state separator.
+
+Otherwise prepend a special report at time zero to each stream and
+write $N\le n+1$ for their common length. The first real report is at time at least $2k$. At the first index $i$ where the timestamps differ, choose a
+prime $q_0=O(\lam)$ avoiding their difference. Label each real report
+by its timestamp modulo $q_0$, keeping a distinct label for time zero.
+The streams now agree in both labels and timestamps before $i$, and
+disagree in label at $i$.
+
+Take the suffix of at most $2h$ labels ending at $i$ in each stream.
+If it includes the special report, take the first stream's suffix as
+the second marker $Q$. Any copy must start at zero. Otherwise the two
+suffixes have length $2h$ and the same prefix of length $2h-1$. The
+period argument above supplies a choice of $Q$ whose starts on each
+stream are at least $h$ indices apart, hence $H$ bits apart. In either
+case the two suffixes begin before $i$, at the same timestamp. Exactly
+one is a copy of $Q$. Since timestamps increase strictly on each stream,
+the other stream has no copy at that time. Denote the timestamps of this
+designated copy by $t_1<\cdots<t_m$, where $1\le m\le2h$.
+
+\subsection{Filtering changes in the gaps}
+Set $T_0=T_*+\ell$, where $T_*\ge16$ is an absolute constant large
+enough for the Chebyshev bounds. We will choose a prime in $(T_0,16T_0]$
+for each adjacent gap and require agreement with the designated gap
+modulo that prime. For any nonzero gap difference $D$ with $|D|\le n$,
+at most half the primes in this pool divide $D$. Indeed its total log
+weight is at least $6(\log 2)T_0$, and each prime has log weight at
+most $2\log T_0$. At most $\log n/\log T_0$ of them divide $D$,
+and $\log n\le (\log 2)T_0$.
+
+Give each candidate copy in both streams weight one. Process the gaps
+in order. An unchanged gap leaves its weight alone. At a changed gap
+double the weight if the prime admits the copy, and set it to zero
+otherwise. A uniformly chosen prime cannot increase the total weight
+in expectation, so fix one that does not increase it. At the end,
+a survivor with $d$ changed gaps has weight $2^d$, while the initial
+total was at most $2N$. Its timestamps therefore split into at most
+\[
+                       r=1+\lfloor\log_2(2N)\rfloor
+\]
+consecutive pieces. On each piece they are the designated timestamps
+plus one constant, since the offset stays fixed across every unchanged
+gap. The designated copy survives. Thus the two sets $A,B$ of
+surviving start times still differ, and each is $H$-separated.
+
+\subsection{From spacing to a nonzero moment}
+Cancel common points and let $a$ be the least remaining time. Give the
+remaining points weight $+1$ on $A$ and $-1$ on $B$. The set containing
+$a$ has no point in $(a,a+H)$ and the other has at most one. Let $u$
+be that exceptional point if it exists, and $a+1$ otherwise. Either
+way $a<u\le n+1$.
+
+Choose positive integers $d,b$ with $d^2H\ge n$ and
+$2^b>(n+1)^2$. For the Chebyshev polynomial $T_d$ consider
+\[
+ F(t)=(u-t)\left[T_d\!\left(1+\frac Hn-\frac{2(t-a)}n\right)\right]^b.
+\]
+For $z\ge0$, the recurrence for $T_i$ gives
+$T_d(1+z)\ge1+d^2z$. Indeed the first difference is $z$, and the
+next difference exceeds the preceding one by $2zT_i(1+z)\ge2z$,
+by induction. Hence $|F(a)|\ge2^b$. The exceptional term vanishes.
+For $a+H\le t\le n$ the argument of $T_d$ lies in $[-1,1]$,
+where $|T_d|\le1$. All these terms have absolute sum at most
+$(n+1)^2$, since there are at most $n+1$ of them and $|u-t|\le n+1$.
+The signed sum of $F$ is therefore nonzero. Expanding it gives a degree
+$j\le db+1$ with
+\[
+     Z=\sum_{t\in A}t^j-\sum_{t\in B}t^j\ne0,
+     \qquad |Z|\le(n+1)^{j+1}.
+\]
+Here $t^0=1$, including at $t=0$. We will take $b=2\ell$ and choose
+$d$ together with the marker lengths in Section~\ref{sec:states}.
+
+\section{One clock at all distances}\label{sec:clock}
+The clock prime $p$ has two jobs. It must preserve the moment
+discrepancy ($p\nmid Z$), and it must give enough distinct residues
+inside every block of the reference copy. The weight below measures
+collisions at all block lengths in a single sum. For the designated
+timestamps $t_1<\cdots<t_m$, set
+\[
+  H_p=\sum_{\substack{i<j\\p\mid t_j-t_i}}\frac1{j-i}.
+\]
+\begin{lemma}\label{clock}
+There is a prime $p>q_0$ with $p\nmid Z$ and $H_p<1/8$ of size
+$O(1+q_0+\log(2|Z|)+m(1+\log m)\lam)$.
+\end{lemma}
+\begin{proof}
+Factoring each positive timestamp difference gives
+\[
+ \sum_p H_p\log p
+ \le \log(n+1)\sum_{a=1}^{m-1}\frac{m-a}{a}
+ \le m(1+\log m)\lam .
+\]
+Primes with $H_p\ge1/8$ have total log weight at most eight times
+this bound. Multiply $|Z|$ by the product of those primes. Applying the
+prime nondivisor bound of Section~\ref{sec:starts} to this integer
+with cutoff $q_0$ gives the required prime.
+\end{proof}
+
+Append the timestamp modulo $p$ to each report label and call the pair
+a \emph{descriptor}. Since $p\nmid Z$, some start residue has different
+numbers of passing copies on the two inputs. Group the passing copies in that residue
+class by their full descriptor words. Their signed counts sum to the
+class discrepancy, so one word $V$ has unequal counts. Its first
+descriptor fixes the chosen residue. Thus every passing copy of $V$
+is already in the class.
+
+The designated copy supplied the timestamps for choosing $p$. The word
+$V$ can come from a different passing copy. The translated pieces from
+Section~\ref{sec:starts} connect the two in the following lemma.
+
+\begin{lemma}[A pivot of low multiplicity]\label{pivot}
+Put $R=2r$. Every nonempty contiguous subword $W$ of $V$ contains an
+occurrence of a descriptor $c$ with two properties. The letter $c$
+occurs at most $R$ times in $W$, and the portions of $W$ strictly to
+the left and right of this occurrence each have length at most
+$3|W|/4$.
+\end{lemma}
+\begin{proof}
+Fix a passing occurrence of $V$. At the corresponding $L=|W|$ indices
+of the designated copy, mark the smaller index of every pair with equal
+residues modulo $p$. Each pair contributes at least $1/L$ to $H_p$.
+Thus fewer than $L/8$ indices are marked, and the remaining residues
+are distinct. Within any one translated piece of the passing occurrence
+the same is true. Each descriptor therefore occurs at most $r$ times at
+unmarked indices of $W$. If a descriptor occurs more than $2r$ times,
+more than half of its occurrences are marked. In all, such descriptors
+occupy fewer than $L/4$ positions. Discarding $\lfloor L/4\rfloor$
+positions at each end leaves at least $L/2$ positions, so one of these
+has multiplicity at most $R$. Either side of it has length at most
+$L-1-\lfloor L/4\rfloor\le3L/4$.
+\end{proof}
+
+\section{Short tests for descriptor words}\label{sec:compression}
+A \emph{probe} reads a descriptor word from left to right, starting
+with all counters zero. We use two instructions, defined recursively.
+\begin{itemize}
+\item A counting probe for $c$ counts all occurrences of $c$.
+\item A branching probe specifies a letter $c$, a rank $k\ge0$, a
+side, and a child probe. Its outer counter counts all occurrences of
+$c$. The child reads only the letters strictly on the specified side
+of occurrence number $k$ of $c$, numbering occurrences from zero. If
+that occurrence never comes, a left child reads everything and a
+right child reads nothing.
+\end{itemize}
+For example, the probe that counts $b$ before the second $a$ has two
+counters. On $babacb$ it finishes at $(2,2)$. The final $c,b$ change
+neither counter. These counters help us design the DFA. The DFA itself
+will only track a position in one fixed sequence of changes.
+
+Write $q(W)$ for the final counter vector, and call its coordinate sum
+its \emph{mass}. The depth of $q$ is its number of counters. Its
+alphabet consists of the letters named in its instructions, at most
+one per level. Letters outside its alphabet fix every state. Each
+change increases mass by at least one. Also, for each fixed input
+letter the state update is injective. For a branch one can recover
+the old outer count by subtracting the known increment. That old count
+and the current letter determine whether the child received the letter.
+If the child received the letter, induction determines its previous
+state. Otherwise its state stayed fixed. This proves injectivity for every depth.
+
+\begin{lemma}[Distinguishing and addressing]\label{probe}
+Put $D_0=3(\lfloor\log_2 m\rfloor+1)+1$. For any word $Z\ne V$
+there is a probe $q$ of depth at most $D_0$ with $q(Z)\ne q(V)$
+and mass at most $RD_0$ on $V$. For any specified slot of $V$ there
+is a probe with the same bounds that changes at that slot.
+\end{lemma}
+\begin{proof}
+Compare a factor $W$ of $V$ with an unequal word $Z'$, starting with
+$(V,Z)$. If $W$ is empty, count any letter of $Z'$. Otherwise choose
+the pivot of Lemma~\ref{pivot}, writing $W=LcL'$. If the total counts
+of $c$ differ, count $c$. If they agree, split $Z'$ at the occurrence
+of $c$ of the same rank, namely the number of copies of $c$ in $L$.
+Some side differs. Recurse on that side and wrap the resulting probe
+in the branch selecting it. The outer count on $W$ is at most $R$,
+and the child runs exactly on the chosen factor. Thus each level adds
+at most $R$ to the mass and the disagreement persists.
+
+Each child length $v$ satisfies $2v^3\le |W|^3$ since
+$v\le3|W|/4$. Initially $m^3<2^{D_0-1}$. After at most $D_0-1$
+descents the remaining target has length zero, where a single counting
+probe suffices. For the second assertion, compare $V$ with the word
+obtained by deleting the specified slot. If the distinguishing probe
+were idle there, both runs would enter their common suffix in the
+same state and finish equal.
+\end{proof}
+
+\section{Compressing a timed interval}\label{sec:trace}
+A long interval can spell the wrong word and still agree with many
+tests on $V$. We only need a family of tests whose passing counts
+differ. The first step is to keep track of the reports at which a test
+can see anything.
+
+\subsection{Traces preserve the identity of a report}
+For a finite family $S$ of probes and a timed interval $z$, start each
+probe afresh and keep each report at which at least one probe changes.
+This subsequence $\operatorname{tr}_S(z)$ is the \emph{trace}. Its
+entries retain their original timestamps. The same notation on an
+untimed word keeps just the labels. Call an interval \emph{trimmed for
+$S$} if its first and last reports are both kept. A one-report interval
+is trimmed whenever that report is kept.
+
+\begin{lemma}[Trace invariant]\label{nested}
+For $A\subseteq S$, tracing first with $S$ and then with $A$ selects
+exactly the same original reports as tracing directly with $A$, in the
+same order. Every probe in $S$ finishes in the same state on the
+$S$-trace as on the original word. If the $A$-trace is nonempty,
+an interval is trimmed for $A$ exactly when it is trimmed for $S$
+and its $S$-trace is trimmed for $A$.
+\end{lemma}
+\begin{proof}
+After each prefix, the states of the probes in $S$ are identical in
+the original run and the replay of the retained prefix. A discarded
+letter fixed every state, and a retained letter applies the same
+update in both runs. Induction proves the assertion, including the
+empty prefix. In particular every change of an $A$-probe occurs at
+the very same original report in the replay. The increasing maps
+from kept slots to original slots therefore compose. This proves the
+endpoint assertion as well, including the case of coincident ends.
+\end{proof}
+Two consequences will be used below. A trace is its own $S$-trace.
+Also its length is at most the sum of the final masses of the probes
+in $S$, because each kept report increases that sum.
+
+\subsection{Selecting the probes}
+Let $\Omega$ be the nonempty inclusive report intervals on the two
+inputs, with weights $+1$ on $x$ and $-1$ on $y$. Write $\Delta(E)$
+for the sum of the weights on $E\subseteq\Omega$, and put $M=2N^2$,
+so $|\Omega|\le M$.
+
+\begin{lemma}[Sparse conjunction]\label{sparse}
+Suppose different numbers of intervals from the two inputs pass every
+test in a finite family on a given set of intervals. Some subfamily
+of at most $\lfloor\log_2 M\rfloor$ tests still has this property.
+\end{lemma}
+\begin{proof}
+Group the intervals by their Boolean vectors of test outcomes, sum
+each group's weights, and drop groups of weight zero. At least one
+vector remains. We prove that for $s$ remaining vectors there is a
+conjunction of $k$ positive tests with nonzero weight and $2^k\le s$.
+If the total is nonzero, use no tests. Otherwise two vectors differ
+in a coordinate. Split there and apply induction on the smaller
+nonempty side, which has size at most $s/2$. If the conjunction found
+there has nonzero weight on both sides combined, keep it. Otherwise
+its two side weights are opposite and nonzero. Adding the splitting
+coordinate as a positive test singles out the side on which that
+coordinate is true. This costs at most one more test.
+\end{proof}
+
+Start on the intervals whose descriptor word is exactly $V$. By
+Section~\ref{sec:clock}, the conjunction of all $m-1$ gap tests has
+nonzero weight there. Use Lemma~\ref{sparse} to retain a set $J$ of
+at most $\log_2 M$ gap tests. Let $K$ consist of slots $1,m$ and
+the two endpoints $j,j+1$ of each $j\in J$. For each slot in $K$
+choose an addressing probe by Lemma~\ref{probe}, and let $A_0$ be
+the family of these probes. Write $V_0=\operatorname{tr}_{A_0}(V)$.
+Each $k\in K$ has a definite slot $f(k)$ in $V_0$. These slots are
+strictly ordered, and include both ends.
+
+Now enlarge the set of intervals. Let $E$ consist of all intervals
+trimmed for $A_0$ whose $A_0$-trace has label word $V_0$ and whose
+trace timestamps at $f(j),f(j+1)$ pass test $j$ for every $j\in J$.
+On a copy of $V$ these two timestamps belong to the original reports
+$j,j+1$, since the probe runs depend only on labels. Such a copy is
+automatically trimmed. Thus, writing $W(z)$ for the labels of $z$,
+\[
+  E\cap\{z:W(z)=V\}
+    =\{z:W(z)=V\text{ and its gaps pass }J\}.
+\]
+In particular reimposing the exact word test on $E$ recovers a set of
+nonzero weight.
+
+For each interval in $E$ with word $Z\ne V$, choose a distinguishing probe
+from Lemma~\ref{probe}. The tests $q(W(z))=q(V)$ together pick out
+exactly the copies of $V$ in $E$. Use Lemma~\ref{sparse} again to
+retain a family $B_0$ of at most $\log_2 M$ probes whose joint passing
+set in $E$ still has nonzero weight. Set $S=A_0\cup B_0$. Partition
+that passing set by the \emph{untimed} label word of its $S$-trace.
+Some class has nonzero weight. Fix its word $U=u_1\cdots u_s$ and a
+realizing interval $z_*$. Its timestamps can vary within the class.
+
+\subsection{Putting the timing checks on adjacent slots}
+By Lemma~\ref{nested}, $\operatorname{tr}_{A_0}(U)=V_0$, and both
+ends of $U$ are kept by $A_0$ because both ends of $z_*$ were kept.
+For $k\in K$ let $g(k)$ be the slot in $U$ that gives slot $f(k)$ of
+this $A_0$-trace. On \emph{every} interval with $S$-trace labels $U$,
+the $A_0$-trace labels are $V_0$, and slot $g(k)$ of its $S$-trace
+and slot $f(k)$ of its $A_0$-trace are the same original report.
+Also, trimming for $A_0$ is now equivalent to trimming for $S$.
+Each $B_0$-probe has the required final state on any such interval,
+since its final state on $U$ equals its state at the end of $z_*$.
+Consequently our nonzero class consists of \emph{all} intervals
+trimmed for $S$ with trace labels $U$ whose timestamps at
+$g(j),g(j+1)$ pass test $j$ for each $j\in J$.
+
+The $g(k)$ are strictly ordered. Each edge between successive slots
+of $U$ lies in at most one span $[g(j),g(j+1))$ for $j\in J$,
+where edge $e$ joins slots $e,e+1$. Assign that span's prime to the
+edge, and assign modulus $1$ to uncovered edges. Partition the class
+by the vector of adjacent time differences modulo these edge moduli
+$Q_e$. Fix a vector $(v_e)$ whose class has nonzero weight. Any trimmed
+interval with trace labels $U$ and that vector passes all the span tests. Over each span, the sum of its adjacent
+differences has the same residue as on a realizing interval. Conversely every member of this last class
+satisfies the adjacent tests. We have therefore obtained an interval
+test consisting solely of trimming, the trace labels $U$, and
+\[
+  (\tau_{e+1}-\tau_e)\bmod Q_e=v_e\qquad(1\le e<s),
+\]
+where $\tau_e$ is the original timestamp of trace slot $e$.
+For $s=1$ the vector is empty. The endpoint test still applies.
+
+Let $D$ be the union of the probe alphabets. Every probe in $S$ finishes on $U$ as on $V$. For $B_0$ this follows
+from the tests on $z_*$, and for $A_0$ from their common trace $V_0$. Applying the trace length bound gives
+\begin{equation}\label{eq:totals}
+ \begin{aligned}
+ |S|&\le2+3\log_2 M=O(\lam), & |D|&\le |S|D_0=O(\lam^2),\\
+ 1\le s&\le |S|R D_0=O(\lam^3), & 1\le Q_e&\le T=16T_0=O(\lam).
+ \end{aligned}
+\end{equation}
+
+\section{Counting overlapping matches}\label{sec:scanner}
+For each $0\le j\le s$, run the probes on the prefix $u_1\cdots u_j$.
+Let $F_j$ consist of the descriptors that would change at least one of
+their states now. These sets and $U$ are fixed when the DFA is built.
+Since $U$ is its own trace, $u_{j+1}\in F_j$ for $j<s$.
+Also $u_j\in F_j$ for $j>0$. Indeed at least one probe changed on
+$u_j$. Its update for that letter is injective, so it cannot have
+moved into a fixed point of the same update.
+
+\subsection{Legal moves}
+A match must begin on $u_1$. After slot $j$, for $0<j<s$, wait while
+the incoming descriptor lies outside $F_j$. The first descriptor in
+$F_j$ must be $u_{j+1}$ and must satisfy the adjacent duration test.
+Finish at the report filling slot $s$. These rules recognize exactly
+the trimmed intervals and timing tests of Section~\ref{sec:trace}.
+Indeed the probe states just after each slot are the states on the
+corresponding prefix of $U$. Letters on a wait fix all those states,
+and the next legal advance makes exactly the reference update.
+Induction gives both directions, with the forced first and last moves
+expressing trimming.
+
+Only descriptors in $D$ can change a probe. We may delete every
+report outside $D$ from the streams, keeping timestamps. Both endpoints
+of an accepted interval survive, and an accepted interval in a retained
+stream lifts uniquely to the raw interval between its endpoints.
+Reinserting the omitted reports changes neither the trace nor its
+timestamps. The two counts on the retained streams therefore still
+have a nonzero difference $\delta$. Choose a prime $P$ avoiding
+$\delta$. Each stream contributes at most $N^2$ intervals, so
+$P=O(1+\log(N+1))=O(\lam)$.
+
+\subsection{A permutation on stages and clock values}
+Number the stages $0,\ldots,s$ by the number of trace slots filled.
+For each descriptor $c$ prescribe an advance $j\mapsto j+1$ when
+$j<s$ and $c=u_{j+1}$, and a wait $j\mapsto j$ when $0<j<s$ and
+$c\notin F_j$. For this fixed $c$ the rules define a partial
+injection. The next letter $u_{j+1}\in F_j$ excludes a simultaneous
+wait and advance at $j$, and the previous letter $u_j\in F_j$
+excludes an arrival and a wait with the same destination. Pair the
+unused sources and images to complete the rules to a permutation
+$\pi_c$.
+
+Each stage has $T$ clock cells numbered $0,\ldots,T-1$. At an
+internal stage $j$ the modulus is $\mu_j=Q_j$ and the required
+residue is $v_j$. At both end stages set $\mu_j=1$ and the residue
+to zero. Let $R_t$ add $t$ modulo $\mu_j$ to the first $\mu_j$
+cells at each stage and fix the others. Define the report permutation
+$E_c$ as follows. In the source stage $j$, if $c\in F_j$, interchange
+the required residue and zero. Then move to stage $\pi_c(j)$ carrying
+the resulting clock value. This is a permutation of all $(s+1)T$
+cells. A prescribed advance is legal only at the required residue.
+A prescribed wait is legal at any clock value. All other moves are
+illegal. The source cell is $(0,0)$ and the sink cell is $(s,0)$.
+
+For a report $(t,c)$ use the permutation $R_{-t} E_c R_t$ (rightmost
+map first), testing legality just after $R_t$. To see why this checks
+the duration, suppose a match entered stage $j$ at time $t_0$. Its
+cell carries $-t_0\bmod\mu_j$. At the next report the test therefore
+sees $t-t_0\bmod\mu_j$. A wait leaves the stored cell unchanged.
+A legal advance swaps the required value to zero, then $R_{-t}$ stores
+$-t$ modulo the next stage's modulus. At the end stages the rotations
+fix zero. Thus legal walks from source to sink count exactly our
+intervals. No legal edge arrives at the source or departs from the sink.
+
+\subsection{Why one token suffices}
+Overlaps matter even for the trace $aa$ in the stream $aaa$. The
+middle report finishes one match and launches the next. Place one token
+in each cell and move every token by each report permutation, even on
+illegal moves. Each token has a live flag, initially true just at
+the source, and a tally modulo $P$, initially zero. After moving, the
+token is live if it is now at the source or if it was live and its
+move was legal. Increment its tally if it is now live at the sink.
+
+To prove the counting rule, let $w(q)$ be the number of suffixes of
+the prefix read so far that walk legally from the source to cell $q$,
+including the empty suffix at the source. On reading a report with
+permutation $\pi$, a nonempty suffix ending at $q$ extends a suffix
+ending at the unique predecessor $\pi^{-1}q$. Thus
+\[
+ w_{\rm new}(q)=[q=\mathrm{source}]
+     +[\text{move from }\pi^{-1}q\text{ is legal}]\,w(\pi^{-1}q).
+\]
+The two terms cannot both contribute, because no legal move enters
+the source. Induction now shows that $w(q)$ is the live flag of the
+unique token at $q$. Each match is counted at its last report, so the
+sum of all token tallies equals the interval count modulo $P$. The two
+sums differ modulo $P$, and hence some fixed initial cell yields
+different tallies on the two inputs. Following just its token takes
+$(s+1)T\cdot2P$ states.
+
+\section{Reading the bits and bounding the states}\label{sec:states}
+\subsection{The binary reader}
+The token needs no absolute-time register. At bit time $t$ store its
+cell in the coordinates obtained by applying $R_t$. Each new bit
+applies $R_1$, followed by $E_c$ and the flag and tally update if that
+bit emits a retained descriptor $c$. Indeed
+$R_t(R_{-t}E_cR_t)=E_cR_t$, and both endpoint cells are fixed by
+rotation. Process the special report at time zero in the initial state
+if its descriptor belongs to $D$.
+
+To emit the retained reports from the binary input, let $E$ be the set
+of end phases for the real descriptors in $D$. Since $p>q_0$ are primes,
+each residue pair determines one phase modulo $pq_0$ by the Chinese
+remainder theorem. Thus $|E|\le |D|=O(\lam^2)$.
+At raw phase $\phi$, a nonempty proper prefix of $w$ of length $j$
+is eligible if it is a suffix of the input so far and
+$(\phi+2k-j)\bmod (pq_0)$ lies in $E$. Store the phase and the length
+of the longest eligible prefix. This length identifies the prefix because
+$w$ is fixed. Every shorter eligible prefix is a suffix of the longest
+one, since both end at the bit just read. Inspecting its suffixes and their scheduled end phases
+therefore recovers all shorter candidates. A match of length at least two must
+extend a previously eligible prefix, since its scheduled end residue
+is unchanged. Length one can be tested directly. This rule also emits
+exactly the full matches ending in $E$. There are $pq_0$ states without
+an eligible prefix and only $|E|$ possible phases for each $j>0$, for
+a total of $pq_0+(2k-1)|E|$. Histories giving the same reader and
+token state have the same update on either bit. Complete the transition
+map on unreachable states, and accept whenever the final token state
+equals the one reached on $x$. The different tallies ensure rejection
+of $y$.
+
+\subsection{Choosing the scales}
+For $n\ge1$ set $k=h=d=\lceil n^{1/4}\rceil$. Then
+$d^2kh\ge n$ and $2^{2\ell}>(n+1)^2$, as required by the moment
+argument. Since $m\le2h$, its degree is $O(n^{1/4}\lam)$ and
+$\log(2|Z|)=O(n^{1/4}\lam^2)$. Lemma~\ref{clock} now gives
+$p=O(n^{1/4}\lam^2)$. Combining the reader count with
+\eqref{eq:totals} and $P=O(\lam)$ gives
+\[
+ \underbrace{\big(q_0p+(2k-1)|E|\big)}_{O(n^{1/4}\lam^3)}
+ \;\underbrace{(s+1)T\cdot2P}_{O(\lam^5)}
+     = O(n^{1/4}\lam^8).
+\]
+The early separator also meets this bound. The constants are uniform
+for $n\ge1$, and at $n=0$ there is no distinct pair. This proves
+Theorem~\ref{main}. For any positive $k,h$, the identity
+$kh(\sqrt{n/(kh)})^2=n$ explains why varying just these two scales
+in this estimate gives a smallest exponent of $1/4$.
+
+\clearpage
+\subsection{Guide to the Lean proof}
+The Lean 4.36 declarations below belong to the \lean{SeparatingWords} namespace.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+Paper argument & Lean declaration \\ \hline
+Two markers and gap primes & \lean{prepare}, \lean{duration_filter}\\
+Isolating a start time & \lean{separated_moment}\\
+Clock and central pivot & \lean{Quarter.harmonic_clock}, \lean{Quarter.report_word}\\
+Distinguishing and addressing & \lean{Quarter.small_probe}, \lean{Quarter.address_probe}\\
+Identity of retained reports & \lean{Quarter.trace_nested}, \lean{Quarter.trimmed_comp}\\
+Selecting the timed trace & \lean{Quarter.compile_streams}\\
+Recognizing and counting it & \lean{Quarter.Scanner.walk_iff}, \lean{Quarter.FactorMachine.tally_sum}\\
+Binary reader and state count & \lean{Quarter.binary_of_trace}, \lean{Quarter.integer_bound}\\
+Theorem~\ref{main} & \lean{quarter_separator_for_every_length}
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{chase} Zachary Chase, \emph{A new upper bound for separating
+words}, \href{https://arxiv.org/abs/2007.12097v3}{arXiv:2007.12097v3}.
+\bibitem{xu} Chen Xu, \emph{An elementary proof of the
+$\widetilde O(n^{1/3})$ bound for separating words},
+\href{https://arxiv.org/abs/2609.08191}{arXiv:2609.08191}.
+\end{thebibliography}
+\end{document}

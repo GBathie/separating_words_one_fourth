@@ -1,0 +1,21 @@
+# Lake dependencies and build output
+.lake/
+
+# Compiled artifacts from running Lean directly
+*.olean
+*.olean.private
+*.olean.server
+*.ilean
+
+# LaTeX and latexmk intermediates
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Compiled papers and release archives
+*.pdf
+*.zip
