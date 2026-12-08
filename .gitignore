@@ -7,6 +7,8 @@
 *.olean.server
 *.ilean
 
+.lean-fmt-cache
+
 # LaTeX and latexmk intermediates
 *.aux
 *.bbl
@@ -19,5 +21,4 @@
 *.toc
 
 # Compiled papers and release archives
-*.pdf
 *.zip
